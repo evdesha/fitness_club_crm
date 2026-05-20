@@ -1,0 +1,17 @@
+version: "3.8"
+
+services:
+  fitness-crm:
+    build: .
+    container_name: fitness-club-new-crm
+    ports:
+      - "8005:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ConnectionStrings__DefaultConnection=Data Source=/app/Data/fitnessclub.db
+    volumes:
+      - fitness-data:/app/Data
+    restart: unless-stopped
+
+volumes:
+  fitness-data:

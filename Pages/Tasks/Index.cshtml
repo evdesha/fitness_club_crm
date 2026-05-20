@@ -1,0 +1,26 @@
+@page
+@model FitnessClubNewCRM.Pages.Tasks.IndexModel
+@{
+    ViewData["Title"] = "Задачи";
+}
+
+<h2>Задачи на неделю</h2>
+
+@if (Model.Tasks.Any())
+{
+foreach (var task in Model.Tasks)
+    {
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h4>@task.Title</h4>
+        <span style="color: gray; font-size: 0.9em;">до @task.DueDate.ToShortDateString()</span>
+    </div>
+    <p><strong>Приоритет:</strong> @task.Priority</p>
+    <p><strong>Статус:</strong> @task.Status</p>
+</div>
+    }
+}
+else
+{
+<p>Задач на ближайшую неделю нет.</p>
+}

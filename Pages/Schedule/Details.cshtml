@@ -1,0 +1,66 @@
+@page
+@model FitnessClubNewCRM.Pages.Schedule.DetailsModel
+@{
+    ViewData["Title"] = "Детали занятия";
+}
+
+<h2>@Model.Class?.ClassName</h2>
+
+@if (Model.Class != null)
+{
+    <div class="card">
+        <p><strong>Время:</strong> @Model.Class.StartDateTime.ToString("HH:mm") - @Model.Class.EndDateTime.ToString("HH:mm")</p>
+        <p><strong>Дата:</strong> @Model.Class.StartDateTime.ToShortDateString()</p>
+        <p><strong>Зал:</strong> @Model.Class.Room</p>
+        <p><strong>Тренер:</strong> @Model.Class.Trainer.FullName (@Model.Class.Trainer.Specialization)</p>
+        <p><strong>Максимум участников:</strong> @Model.Class.MaxCapacity</p>
+    </div>
+
+    <h3>Участники (@Model.EnrolledCount / @Model.Class.MaxCapacity)</h3>
+    
+    @if (Model.Enrollments.Any())
+    {
+        <table>
+            <thead>
+                <tr>
+                    <th>ФИО</th>
+                    <th>Телефон</th>
+                    <th>Email</th>
+                    <th>Статус</th>
+                    <th>Был на занятии</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var enrollment in Model.Enrollments)
+                {
+                    <tr>
+                        <td>@enrollment.Member.FullName</td>
+                        <td>@enrollment.Member.Phone</td>
+                        <td>@enrollment.Member.Email</td>
+                        <td>@enrollment.Status</td>
+                        <td>
+                            <form method="post" asp-page-handler="UpdateAttendance">
+                                <input type="hidden" name="enrollmentId" value="@enrollment.Id" />
+                                <select name="attended" onchange="this.form.submit()">
+                                    <option value="" selected="@(enrollment.Attended == null)">Не отмечено</option>
+                                    <option value="true" selected="@(enrollment.Attended == true)">Был</option>
+                                    <option value="false" selected="@(enrollment.Attended == false)">Не был</option>
+                                </select>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <p>На это занятие ещё никто не записан.</p>
+    }
+}
+else
+{
+    <p>Занятие не найдено.</p>
+}
+
+<a href="/Schedule">Назад к расписанию</a>

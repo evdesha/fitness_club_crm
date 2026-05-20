@@ -1,0 +1,144 @@
+@page
+@model FitnessClubNewCRM.Pages.Clients.IndexModel
+@{
+    ViewData["Title"] = "Клиенты";
+}
+
+<h2>Клиенты</h2>
+
+<!-- Поиск и фильтры -->
+<div class="search-filters">
+    <form method="get">
+        <div class="filter-row">
+            <div class="form-group">
+                <label>Поиск по ФИО:</label>
+                <input type="text" name="SearchName" value="@Model.SearchName" placeholder="Введите фамилию..." />
+            </div>
+            <div class="form-group">
+                <label>Поиск по телефону:</label>
+                <input type="text" name="SearchPhone" value="@Model.SearchPhone" placeholder="+7..." />
+            </div>
+        </div>
+        <div class="filter-row">
+            <div class="form-group">
+                <label>Фильтр по статусу:</label>
+                <select name="StatusFilter">
+                    <option value="">Все статусы</option>
+                    <option value="Активный" selected="@(Model.StatusFilter == "Активный")">Активный</option>
+                    <option value="Новый" selected="@(Model.StatusFilter == "Новый")">Новый</option>
+                    <option value="Заморожен" selected="@(Model.StatusFilter == "Заморожен")">Заморожен</option>
+                    <option value="В архиве" selected="@(Model.StatusFilter == "В архиве")">В архиве</option>
+                </select>
+            </div>
+            <div class="form-group" style="display: flex; align-items: flex-end;">
+                <button type="submit" class="btn">Применить фильтры</button>
+                <button type="button" class="btn" onclick="openAddClientModal()" style="background: #2ecc71;">Добавить клиента</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Таблица клиентов -->
+<table>
+    <thead>
+        <tr>
+            <th>ФИО</th>
+            <th>Телефон</th>
+            <th>Email</th>
+            <th>Дата регистрации</th>
+            <th>Статус</th>
+            <th>Действия</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var member in Model.Members)
+        {
+        <tr>
+            <td>
+                <a href="/Clients/Details?id=@member.Id">@member.FullName</a>
+            </td>
+            <td>@member.Phone</td>
+            <td>@member.Email</td>
+            <td>@member.RegistrationDate.ToShortDateString()</td>
+            <td>
+                <form method="post" asp-page-handler="ChangeStatus" style="display: inline;">
+                    <input type="hidden" name="memberId" value="@member.Id" />
+                    <select name="newStatus" onchange="this.form.submit()" class="status @(member.Status switch {
+                            "Новый" => "st-new",
+                            "Активный" => "st-active",
+                            "Заморожен" => "st-frozen",
+                            _ => "st-archive"
+                        })">
+                        <option value="Новый" selected="@(member.Status == "Новый")">Новый</option>
+                        <option value="Активный" selected="@(member.Status == "Активный")">Активный</option>
+                        <option value="Заморожен" selected="@(member.Status == "Заморожен")">Заморожен</option>
+                        <option value="В архиве" selected="@(member.Status == "В архиве")">В архиве</option>
+                    </select>
+                </form>
+            </td>
+            <td>
+                <a href="/Clients/Details?id=@member.Id" class="btn">Подробнее</a>
+            </td>
+        </tr>
+        }
+    </tbody>
+</table>
+
+@if (!Model.Members.Any())
+{
+<p style="text-align: center; color: gray; padding: 20px;">Клиенты не найдены</p>
+}
+
+@section Scripts {
+    <script>
+        function openAddClientModal() {
+            document.getElementById('addClientModal').style.display = 'block';
+        }
+
+        function closeAddClientModal() {
+            document.getElementById('addClientModal').style.display = 'none';
+        }
+
+        // Закрытие модального окна при клике вне его
+        window.onclick = function (event) {
+            var modal = document.getElementById('addClientModal');
+            if (event.target == modal) {
+                closeAddClientModal();
+            }
+        }
+    </script>
+}
+
+<!-- Модальное окно добавления клиента -->
+<div id="addClientModal" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5);">
+    <div style="background-color: white; margin: 5% auto; padding: 20px; border-radius: 8px; width: 50%; max-width: 600px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+        <h3 style="margin-top: 0;">Добавить нового клиента</h3>
+        <form method="post" asp-page-handler="AddClient">
+            <div class="form-group">
+                <label>ФИО:</label>
+                <input type="text" name="FullName" required style="width: 100%; padding: 8px; margin: 5px 0; border: 1px solid #ddd; border-radius: 4px;" />
+            </div>
+            <div class="form-group">
+                <label>Телефон:</label>
+                <input type="text" name="Phone" required style="width: 100%; padding: 8px; margin: 5px 0; border: 1px solid #ddd; border-radius: 4px;" />
+            </div>
+            <div class="form-group">
+                <label>Email:</label>
+                <input type="email" name="Email" style="width: 100%; padding: 8px; margin: 5px 0; border: 1px solid #ddd; border-radius: 4px;" />
+            </div>
+            <div class="form-group">
+                <label>Статус:</label>
+                <select name="Status" style="width: 100%; padding: 8px; margin: 5px 0; border: 1px solid #ddd; border-radius: 4px;">
+                    <option value="Новый">Новый</option>
+                    <option value="Активный">Активный</option>
+                    <option value="Заморожен">Заморожен</option>
+                    <option value="В архиве">В архиве</option>
+                </select>
+            </div>
+            <div style="margin-top: 20px; text-align: right;">
+                <button type="button" class="btn" onclick="closeAddClientModal()" style="background: #6c757d;">Отмена</button>
+                <button type="submit" class="btn" style="background: #2ecc71;">Добавить</button>
+            </div>
+        </form>
+    </div>
+</div>

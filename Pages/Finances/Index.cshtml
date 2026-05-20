@@ -1,0 +1,33 @@
+@page
+@model FitnessClubNewCRM.Pages.Finances.IndexModel
+@{
+    ViewData["Title"] = "Финансы";
+}
+
+<h2>Финансы (за последние 30 дней)</h2>
+
+<div class="card" style="background: #e8f5e9; border-left: 5px solid #4caf50;">
+    <h3>Итого поступлений: @Model.TotalAmount руб.</h3>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>Дата</th>
+            <th>Клиент</th>
+            <th>Сумма</th>
+            <th>Тип платежа</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var payment in Model.Payments)
+        {
+        <tr>
+            <td>@payment.PaymentDate.ToShortDateString()</td>
+            <td>@payment.Member.FullName</td>
+            <td>@payment.Amount руб.</td>
+            <td>@payment.Type</td>
+        </tr>
+        }
+    </tbody>
+</table>

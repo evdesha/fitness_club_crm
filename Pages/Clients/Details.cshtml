@@ -1,0 +1,120 @@
+@page
+@model FitnessClubNewCRM.Pages.Clients.DetailsModel
+@{
+    ViewData["Title"] = $"Клиент: {Model.Member?.FullName}";
+}
+
+<h2>Информация о клиенте</h2>
+
+<a href="/Clients" class="btn"> Назад к списку</a>
+
+@if (Model.Member != null)
+{
+<div class="card" style="margin-top: 20px;">
+    <h3>Основные данные</h3>
+    <form method="post" asp-page-handler="Update">
+        <input type="hidden" asp-for="Member.Id" />
+
+        <div class="form-group">
+            <label>ФИО:</label>
+            <input asp-for="Member.FullName" required />
+        </div>
+
+        <div class="form-group">
+            <label>Телефон:</label>
+            <input asp-for="Member.Phone" />
+        </div>
+
+        <div class="form-group">
+            <label>Email:</label>
+            <input type="email" asp-for="Member.Email" />
+        </div>
+
+        <div class="form-group">
+            <label>Статус:</label>
+            <select asp-for="Member.Status">
+                <option value="Новый">Новый</option>
+                <option value="Активный">Активный</option>
+                <option value="Заморожен">Заморожен</option>
+                <option value="В архиве">В архиве</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Дата регистрации:</label>
+            <input type="text" value="@Model.Member.RegistrationDate.ToShortDateString()" disabled />
+        </div>
+
+        <button type="submit" class="btn">Сохранить изменения</button>
+    </form>
+</div>
+
+<div class="card" style="margin-top: 20px;">
+    <h3>Записанные занятия</h3>
+    @if (Model.Enrollments.Any())
+        {
+    <table>
+        <thead>
+            <tr>
+                <th>Название занятия</th>
+                <th>Дата и время</th>
+                <th>Зал</th>
+                <th>Тренер</th>
+                <th>Статус</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var enrollment in Model.Enrollments)
+                    {
+            <tr>
+                <td>@enrollment.GroupClass.ClassName</td>
+                <td>@enrollment.GroupClass.StartDateTime.ToString("dd.MM.yyyy HH:mm")</td>
+                <td>@enrollment.GroupClass.Room</td>
+                <td>@enrollment.GroupClass.Trainer.FullName</td>
+                <td>@enrollment.Status</td>
+            </tr>
+                    }
+        </tbody>
+    </table>
+        }
+        else
+        {
+    <p>Клиент ещё не записан ни на одно занятие.</p>
+        }
+</div>
+
+<div class="card" style="margin-top: 20px;">
+    <h3>История платежей</h3>
+    @if (Model.Payments.Any())
+        {
+    <table>
+        <thead>
+            <tr>
+                <th>Дата</th>
+                <th>Сумма</th>
+                <th>Тип</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var payment in Model.Payments)
+                    {
+            <tr>
+                <td>@payment.PaymentDate.ToShortDateString()</td>
+                <td>@payment.Amount руб.</td>
+                <td>@payment.Type</td>
+            </tr>
+                    }
+        </tbody>
+    </table>
+    <h4 style="margin-top: 15px;">Итого оплачено: @Model.Payments.Sum(p => p.Amount) руб.</h4>
+        }
+        else
+        {
+    <p>Платежей не найдено.</p>
+        }
+</div>
+}
+else
+{
+<p>Клиент не найден.</p>
+}

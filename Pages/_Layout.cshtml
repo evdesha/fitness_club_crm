@@ -1,0 +1,53 @@
+@using Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    // Логика для подсветки текущего пункта меню
+    var currentPage = ViewContext.RouteData.Values["page"]?.ToString()?.TrimStart('/') ?? "Index";
+}
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Заголовок вкладки браузера (берется из каждой страницы) -->
+    <title>@ViewData["Title"] - FitnessClubNewCRM</title>
+
+    <!-- Подключение CSS файла из папки wwwroot/css -->
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body>
+    <!-- ЛЕВАЯ ЧАСТЬ: Сюда вставится контент из Index.cshtml, Clients.cshtml и т.д. -->
+    <div class="main-content">
+        @RenderBody()
+    </div>
+
+    <!-- ПРАВАЯ ЧАСТЬ: Фиксированное меню -->
+    <nav class="side-menu">
+        <h3>Меню CRM</h3>
+
+        <!-- Ссылки на страницы. Класс 'active' добавится, если мы на этой странице -->
+        <a href="/" class="@(currentPage == "Index" ? "active" : "")">
+            Расписание
+        </a>
+        <a href="/Trainers" class="@(currentPage == "Trainers/Index" ? "active" : "")">
+            Тренеры
+        </a>
+        <a href="/Clients" class="@(currentPage == "Clients/Index" ? "active" : "")">
+            Клиенты
+        </a>
+        <a href="/Finances" class="@(currentPage == "Finances/Index" ? "active" : "")">
+            Финансы
+        </a>
+        <a href="/Tasks" class="@(currentPage == "Tasks/Index" ? "active" : "")">
+            Задачи
+        </a>
+        <a href="/Classes" class="@(currentPage == "Classes/Index" ? "active" : "")">
+            Занятия
+        </a>
+    </nav>
+
+    <!-- Сюда можно вставлять скрипты (JS) из отдельных страниц, если они нужны -->
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

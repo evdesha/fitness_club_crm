@@ -1,0 +1,44 @@
+@page
+@model FitnessClubNewCRM.Pages.Trainers.IndexModel
+@{
+    ViewData["Title"] = "Тренеры";
+}
+
+<h2>Тренерский состав</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>ФИО</th>
+            <th>Телефон</th>
+            <th>Групповые занятия</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var trainer in Model.Trainers)
+        {
+        <tr>
+            <td>@trainer.FullName</td>
+            <td>@trainer.Phone</td>
+            <td>
+                @if (Model.Classes.ContainsKey(trainer.Id) && Model.Classes[trainer.Id].Any())
+                    {
+                <ul style="margin: 0; padding-left: 20px;">
+                    @foreach (var cls in Model.Classes[trainer.Id])
+                            {
+                    <li>
+                        <strong>@cls.ClassName</strong><br>
+                        <small>@cls.StartDateTime.ToString("dddd, HH:mm") - @cls.Room</small>
+                    </li>
+                            }
+                </ul>
+                    }
+                    else
+                    {
+                <span style="color: gray;">Нет занятий</span>
+                    }
+            </td>
+        </tr>
+        }
+    </tbody>
+</table>

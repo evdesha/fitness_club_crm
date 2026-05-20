@@ -1,0 +1,31 @@
+@page
+@model FitnessClubNewCRM.Pages.Classes.IndexModel
+@{
+    ViewData["Title"] = "Занятия";
+}
+
+<h2>Все занятия на неделю</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>День / Время</th>
+            <th>Название</th>
+            <th>Зал</th>
+            <th>Тренер</th>
+            <th>Мест</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var cls in Model.Classes)
+        {
+        <tr>
+            <td>@cls.StartDateTime.ToString("ddd HH:mm")</td>
+            <td>@cls.ClassName</td>
+            <td>@cls.Room</td>
+            <td>@cls.Trainer.FullName</td>
+            <td>@cls.MaxCapacity</td>
+        </tr>
+        }
+    </tbody>
+</table>

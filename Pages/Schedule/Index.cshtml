@@ -1,0 +1,103 @@
+@page
+@model FitnessClubNewCRM.Pages.Schedule.IndexModel
+@{
+    ViewData["Title"] = "Расписание";
+}
+
+<h2>Расписание</h2>
+
+<!-- Навигация по датам -->
+<div class="date-nav">
+    <form method="get" style="display: flex; align-items: center; gap: 10px;">
+        <input type="hidden" name="SelectedDate" value="@Model.SelectedDate.ToString("yyyy-MM-dd")" />
+        <button type="submit" name="direction" value="prev" class="btn">Назад</button>
+        <span style="font-size: 1.2em; font-weight: bold;">
+            @Model.SelectedDate.ToString("dd MMMM yyyy, dddd")
+        </span>
+        <button type="submit" name="direction" value="next" class="btn">Вперёд</button>
+    </form>
+</div>
+
+<div class="schedule-container">
+    <!-- Левая панель: список занятий -->
+    <div class="schedule-left">
+        <h3>Занятия на @Model.SelectedDate.ToShortDateString()</h3>
+        @if (Model.Classes.Any())
+        {
+        foreach (var cls in Model.Classes)
+            {
+        <div class="class-item @(Model.SelectedClass?.Id == cls.Id ? "active" : "")"
+             onclick="selectClass(@cls.Id)">
+            <strong>@cls.StartDateTime.ToString("HH:mm")</strong> - @cls.ClassName<br>
+            <small>@cls.Room</small>
+        </div>
+            }
+        }
+        else
+        {
+        <p>На этот день занятий нет.</p>
+        }
+    </div>
+
+    <!-- Правая панель: детальная информация -->
+    <div class="schedule-right" id="classDetails">
+        @if (Model.SelectedClass != null)
+        {
+        <h3>@Model.SelectedClass.ClassName</h3>
+        <p><strong>Время:</strong> @Model.SelectedClass.StartDateTime.ToString("HH:mm") - @Model.SelectedClass.EndDateTime.ToString("HH:mm")</p>
+        <p><strong>Зал:</strong> @Model.SelectedClass.Room</p>
+        <p><strong>Тренер:</strong> @Model.SelectedClass.Trainer.FullName (@Model.SelectedClass.Trainer.Specialization)</p>
+        <p><strong>Максимум участников:</strong> @Model.SelectedClass.MaxCapacity</p>
+
+        <h4>Участники (@Model.EnrolledCount / @Model.SelectedClass.MaxCapacity)</h4>
+
+        if (Model.Enrollments != null && Model.Enrollments.Any())
+            {
+        <div class="participants-list">
+            @foreach (var enrollment in Model.Enrollments)
+                    {
+            <div class="participant-item">
+                <div class="participant-info">
+                    <strong>@enrollment.Member.FullName</strong>
+                    <span class="status-badge @(enrollment.Attended.HasValue ? (enrollment.Attended.Value ? "attended" : "not-attended") : "pending")">
+                        @(enrollment.Attended.HasValue
+                                        ? (enrollment.Attended.Value ? "Был" : "Не был")
+                                        : "Записан")
+                    </span>
+                </div>
+                <form method="post" asp-page-handler="UpdateAttendance" class="attendance-form">
+                    <input type="hidden" name="enrollmentId" value="@enrollment.Id" />
+                    <select name="attended" onchange="this.form.submit()" class="form-control">
+                        <option value="" selected="@(enrollment.Attended == null)">Не отмечено</option>
+                        <option value="true" selected="@(enrollment.Attended == true)">Был</option>
+                        <option value="false" selected="@(enrollment.Attended == false)">Не был</option>
+                    </select>
+                </form>
+            </div>
+                    }
+        </div>
+            }
+            else
+            {
+        <div class="no-participants">
+            <p>На это занятие ещё никто не записан.</p>
+        </div>
+            }
+        }
+        else
+        {
+        <p style="color: gray;">Выберите занятие из списка слева</p>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function selectClass(classId) {
+            // Перезагружаем страницу с выбранным классом
+            const url = new URL(window.location.href);
+            url.searchParams.set('SelectedClassId', classId);
+            window.location.href = url.toString();
+        }
+    </script>
+}
